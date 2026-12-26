@@ -1,0 +1,77 @@
+{
+  "title": "Verified Bounty Radar Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "sources": {
+      "title": "Sources to Scan",
+      "type": "array",
+      "description": "Select which public funding channels to scan.",
+      "editor": "select",
+      "default": [
+        "github_bounties",
+        "devpost_hackathons",
+        "superteam_earn",
+        "github_paid_signals"
+      ],
+      "items": {
+        "type": "string",
+        "enum": [
+          "github_bounties",
+          "devpost_hackathons",
+          "superteam_earn",
+          "github_paid_signals"
+        ]
+      }
+    },
+    "skills": {
+      "title": "Preferred Tech Stack Keywords",
+      "type": "array",
+      "description": "Boost opportunities matching your stack (e.g. python, typescript, mcp, rust, react).",
+      "editor": "stringList",
+      "default": ["python", "typescript", "node", "react", "mcp", "ai", "api", "cli"]
+    },
+    "minBudgetUsd": {
+      "title": "Minimum Estimated Budget (USD)",
+      "type": "integer",
+      "description": "Filter out items with an explicit budget below this threshold (items without explicit budget are kept only if high signal).",
+      "minimum": 0,
+      "default": 50
+    },
+    "minRepoStars": {
+      "title": "Minimum GitHub Repo Stars",
+      "type": "integer",
+      "description": "When GitHub repo verification is enabled, discard low-trust repos below this star count.",
+      "minimum": 0,
+      "default": 10
+    },
+    "maxRepoInactiveDays": {
+      "title": "Max Repo Inactive Days",
+      "type": "integer",
+      "description": "Discard GitHub repositories with no push activity within this many days.",
+      "minimum": 7,
+      "default": 120
+    },
+    "excludeHoneypots": {
+      "title": "Filter AI Agent Honeypots & Mirror Spam",
+      "type": "boolean",
+      "description": "Automatically discard known AI-agent trap repos, mirror spam boards, and $0 fake bounties.",
+      "default": true
+    },
+    "maxItems": {
+      "title": "Max Verified Results to Output",
+      "type": "integer",
+      "description": "Cap output results (Pay-Per-Event only charges per verified result delivered).",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 25
+    },
+    "githubToken": {
+      "title": "Optional GitHub Token (Higher Rate Limit & Star Verification)",
+      "type": "string",
+      "description": "Optional public_repo read-only token to enable 5,000 req/hr repo health & star checks.",
+      "editor": "textfield",
+      "isSecret": true
+    }
+  }
+}

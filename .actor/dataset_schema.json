@@ -1,0 +1,38 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Verified Opportunities",
+      "transformation": {
+        "fields": [
+          "score",
+          "source",
+          "category",
+          "budgetUsd",
+          "title",
+          "url",
+          "commentsCount",
+          "repoStars",
+          "repoPushedAt",
+          "matchedSkills"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "score": { "label": "Score", "format": "number" },
+          "source": { "label": "Source", "format": "text" },
+          "category": { "label": "Type", "format": "text" },
+          "budgetUsd": { "label": "Est. USD", "format": "number" },
+          "title": { "label": "Title", "format": "text" },
+          "url": { "label": "Link", "format": "link" },
+          "commentsCount": { "label": "Comments", "format": "number" },
+          "repoStars": { "label": "Stars", "format": "number" },
+          "repoPushedAt": { "label": "Last Push", "format": "text" },
+          "matchedSkills": { "label": "Skills", "format": "array" }
+        }
+      }
+    }
+  }
+}

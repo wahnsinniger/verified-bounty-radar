@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "verified-bounty-radar",
+  "title": "Verified Open-Source Bounty & Paid-Signal Radar (Anti-Honeypot)",
+  "description": "Finds real, active open-source coding bounties, cash hackathons, and GitHub paid-feature signals while filtering out AI honeypot repos, $0 fake bounties, and dead repositories. Built for Pay-Per-Event and MCP agents.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 1024,
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile"
+}
