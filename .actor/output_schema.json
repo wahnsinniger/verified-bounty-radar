@@ -1,0 +1,20 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Verified Bounty Radar Output",
+  "description": "Verified, non-honeypot open-source coding bounties, online cash hackathons, and GitHub paid-feature signals, plus run filter diagnostics.",
+  "type": "object",
+  "properties": {
+    "opportunities": {
+      "type": "string",
+      "title": "Verified opportunities",
+      "description": "Default dataset containing deduplicated, scored, anti-honeypot opportunities.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "runSummary": {
+      "type": "string",
+      "title": "Run summary & filter diagnostics",
+      "description": "JSON summary with raw counts, honeypots blocked, dead repos discarded, and per-source telemetry.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/RUN_SUMMARY"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "actorKeyValueStoreSchemaVersion": 1,
+  "title": "Verified Bounty Radar Key-Value Store",
+  "collections": {
+    "summaries": {
+      "title": "Run Summaries",
+      "description": "Execution statistics including blocked honeypot count and per-source diagnostics.",
+      "key": "RUN_SUMMARY",
+      "contentTypes": ["application/json"]
+    }
+  }
+}
