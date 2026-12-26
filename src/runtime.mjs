@@ -3,29 +3,44 @@ import path from "node:path";
 
 /**
  * Dual-mode Apify runtime adapter:
- * - In Apify Cloud (or whenever `apify` npm package is installed), uses the official Apify SDK
- *   including native Pay-Per-Event `Actor.charge({ eventName, count })` and `Actor.pushData()`.
- * - Locally without npm install, provides a zero-dependency PPE-compliant local simulator that
- *   enforces `maxTotalChargeUsd`, writes JSON results to `storage/datasets/default.json`,
- *   and outputs a transparent billing audit trail.
+ * - In Apify Cloud (apify SDK v3.x installed), uses official `Actor` + top-level `log`
+ *   with Pay-Per-Event charging and graceful handling of both PPE and non-PPE test runs.
+ * - Locally without npm install, provides a zero-dependency PPE-compliant simulator that
+ *   enforces `maxChargedEvents` and writes JSON datasets to `storage/datasets/default.json`.
  */
 export async function createActorRuntime(localOptions = {}) {
   try {
     const mod = await import("apify");
     const Actor = mod.Actor;
+    const rawLog = mod.log || Actor.log;
+    const logger = {
+      info: (msg, data) => (rawLog?.info ? rawLog.info(msg, data) : console.log(msg, data || "")),
+      warning: (msg, data) =>
+        rawLog?.warning ? rawLog.warning(msg, data) : console.warn(msg, data || ""),
+      error: (msg, data) =>
+        rawLog?.error ? rawLog.error(msg, data) : console.error(msg, data || ""),
+    };
+
     await Actor.init();
     const input = (await Actor.getInput()) || {};
+    const pricingInfo =
+      typeof Actor.getChargingManager === "function"
+        ? Actor.getChargingManager()?.getPricingInfo?.()
+        : null;
+    const isPpeActive = Boolean(pricingInfo?.isPayPerEvent);
+
     return {
       mode: "apify-sdk",
+      isPpeActive,
       input,
-      log: Actor.log,
+      log: logger,
       async pushAndCharge(item, eventName = "verified-opportunity") {
-        // Charge first or atomically; respect user's spending limit before pushing more data
-        const chargeResult = await Actor.charge({ eventName, count: 1 });
-        const charged = chargeResult?.chargedCount ?? 0;
-        if (charged < 1) {
-          Actor.log.warning("User spending limit reached; stopping cleanly.");
-          return false;
+        if (isPpeActive && typeof Actor.charge === "function") {
+          const chargeResult = await Actor.charge({ eventName, count: 1 });
+          if (chargeResult?.eventChargeLimitReached || (chargeResult?.chargedCount ?? 0) < 1) {
+            logger.warning("User spending limit reached; stopping cleanly.");
+            return false;
+          }
         }
         await Actor.pushData(item);
         return true;
@@ -33,12 +48,15 @@ export async function createActorRuntime(localOptions = {}) {
       async setSummary(summary) {
         await Actor.setValue("RUN_SUMMARY", summary);
       },
-      async exit() {
+      async exit(error) {
+        if (error && typeof Actor.fail === "function") {
+          await Actor.fail(error instanceof Error ? error.message : String(error));
+          return;
+        }
         await Actor.exit();
       },
     };
   } catch {
-    // Zero-dependency local runtime for offline testing and standalone CLI runs
     const input = localOptions.input || {};
     const maxBudgetEvents =
       typeof localOptions.maxChargedEvents === "number"
@@ -50,6 +68,7 @@ export async function createActorRuntime(localOptions = {}) {
 
     return {
       mode: "local-simulator",
+      isPpeActive: true,
       input,
       log: {
         info: (msg, extra) => console.error(`[INFO] ${msg}`, extra ? JSON.stringify(extra) : ""),
